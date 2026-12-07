@@ -162,3 +162,35 @@ Setelah menerapkan masukan F01–F04 dari Kelompok 7 pada 7 Desember 2026, selur
 | plunit #12 | F02 (Prolog) | `findall(true, penyebab_berantai(overheat, mati_total), H)` | `H == [true]` (tepat 1 solusi, bebas duplikat siklus) | Lulus |
 | plunit #13 | F01 & F04 | `?- cek_layak_garansi(tumpahan_cairann, 12, utuh).` | `false` (salah ketik ditolak karena bukan `akar_masalah`) | Lulus |
 | plunit #14 | F03 & F04 | `?- cek_layak_garansi(debu_menumpuk, 12, rusak).` | `false` (segel rusak ditolak rule R4) | Lulus |
+
+---
+
+## 7. Verifikasi Ulang Versi Final (7 Desember 2026)
+
+Kode versi final di-*clone* ulang dari GitHub dan seluruh uji dijalankan dari awal di laptop penguji untuk memastikan hasil pada Bagian 6 dapat direproduksi. **Semua lulus: Java 14/14, Prolog 14/14.**
+
+| Keterangan | Isian |
+|---|---|
+| Versi kode | commit `8cc2542` (merge PR #10, `fix/m15-review-kelompok07`) |
+| Perangkat uji | Laptop Windows 11 (Lenovo) milik penguji |
+| JDK | OpenJDK 21.0.13 Temurin |
+| SWI-Prolog | 10.0.2 for x64-win64 |
+
+| Langkah | Perintah | Hasil |
+|---|---|---|
+| Kompilasi | `javac -encoding UTF-8 -Xlint:all -d out -sourcepath java/src java/src/Main.java java/test/UjiBengkelService.java` | Berhasil, 0 error, 0 warning |
+| Uji otomatis Java | `java -cp out UjiBengkelService` | **14 lulus, 0 gagal** (JU-01 s.d. JU-14) |
+| Uji otomatis Prolog | `swipl -s prolog/uji_servis_laptop.pl -g run_tests -t halt` | **All 14 tests passed** (PU-01 s.d. PU-09, Stage 5, F01–F04) |
+
+**Uji asap (smoke test) CLI** lewat menu, berurutan dari seed data:
+
+| Menu | Input | Hasil sebenarnya | Status |
+|---|---|---|---|
+| 7 | T001, lalu nomor pilihan 8 (di luar rentang) | Checklist 4 akar tampil; pilihan ditolak: "Nomor pilihan akar harus antara 1 sampai 4." | Lulus |
+| 9 | SP03, jumlah 2 | "Stok SP03 (Adaptor 65W) ditambah 2 unit. Stok sekarang: 2 [KRITIS]." | Lulus |
+| 10 | T003 | "Segel garansi pada tiket T003 (Dedi) ditandai RUSAK." | Lulus |
+| 8 | T003 (setelah segel rusak) | Akar debu_menumpuk, 12 hari, segel rusak → "TIDAK LAYAK GARANSI (false)" | Lulus |
+| Utama | `11` dan `abc` | "Input harus berupa angka 0-10."; kembali ke menu | Lulus |
+| 0 | — | "Terima kasih. Program selesai." | Lulus |
+
+**Catatan dokumentasi:** ringkasan di bagian atas laporan ini (19 uji) dan tabel identitas (commit `e0048f7`) masih mencerminkan pengujian 1 Desember 2026. Hasil terbaru untuk versi final ada di Bagian 6 dan 7 (total 28 uji otomatis, semuanya lulus).
